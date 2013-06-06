@@ -1107,6 +1107,7 @@
       <xsl:variable name="relatedElementName" select="$helper/@rel"/>
       <xsl:variable name="relatedAttributeName" select="$helper/@relAtt"/>
       
+      
       <xsl:variable name="relatedElementAction">
         <xsl:if test="$relatedElementName!=''">
           <xsl:variable name="relatedElement"
@@ -1115,9 +1116,20 @@
             select="../following-sibling::node()[name()=$relatedElementName]/gco:CharacterString/geonet:element/@ref"/>
           <xsl:variable name="relatedElementIsEmpty" select="normalize-space($relatedElement)=''"/>
           <!--<xsl:value-of select="concat('if (Ext.getDom(&quot;_', $relatedElementRef, '&quot;).value===&quot;&quot;) Ext.getDom(&quot;_', $relatedElementRef, '&quot;).value=this.options[this.selectedIndex].title;')"/>-->
-          <xsl:value-of
-            select="concat('if (Ext.getDom(&quot;_', $relatedElementRef, '&quot;)) Ext.getDom(&quot;_', $relatedElementRef, '&quot;).value=this.options[this.selectedIndex].title;')"
-          />
+          
+          <xsl:choose>
+            <!-- Layout with radio button -->
+            <xsl:when test="contains($mode, 'radio')">
+              <xsl:value-of
+                select="concat('if (Ext.getDom(&quot;_', $relatedElementRef, '&quot;)) Ext.getDom(&quot;_', $relatedElementRef, '&quot;).value=this.title;')"
+              />
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:value-of
+                select="concat('if (Ext.getDom(&quot;_', $relatedElementRef, '&quot;)) Ext.getDom(&quot;_', $relatedElementRef, '&quot;).value=this.options[this.selectedIndex].title;')"
+              />
+            </xsl:otherwise>
+          </xsl:choose>
         </xsl:if>
       </xsl:variable>
       
@@ -1125,11 +1137,24 @@
         <xsl:if test="$relatedAttributeName!=''">
           <xsl:variable name="relatedAttributeRef"
             select="concat($refId, '_', $relatedAttributeName)"/>
-          <xsl:value-of
-            select="concat('if (Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;)) Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;).value=this.options[this.selectedIndex].title;')"
-          />
+          
+          
+          <xsl:choose>
+            <!-- Layout with radio button -->
+            <xsl:when test="contains($mode, 'radio')">
+              <xsl:value-of
+                select="concat('if (Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;)) Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;).value=this.title;')"
+              />
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:value-of
+                select="concat('if (Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;)) Ext.getDom(&quot;_', $relatedAttributeRef, '&quot;).value=this.options[this.selectedIndex].title;')"
+              />
+            </xsl:otherwise>
+          </xsl:choose>
         </xsl:if>
       </xsl:variable>
+      
       
       
 
@@ -1142,8 +1167,9 @@
               <!-- Some helper may not contains values. That may be used to separate items.
               Don't put a radio in that case. -->
               <xsl:if test="@value">
-                <input class="md" type="radio" name="radio_{$refId}" id="radio_{$refId}{position()}" value="{@value}"
-                  onchange="Ext.getDom('_{$refId}').value=this.value; if (Ext.getDom('_{$refId}').onkeyup) Ext.getDom('_{$refId}').onkeyup();">
+                <input class="md" type="radio" name="radio_{$refId}" id="radio_{$refId}{position()}" 
+                  value="{@value}" title="{@title}"
+                  onchange="Ext.getDom('_{$refId}').value=this.value; if (Ext.getDom('_{$refId}').onkeyup) Ext.getDom('_{$refId}').onkeyup();{$relatedElementAction} {$relatedAttributeAction} {$jsAction}">
                   <xsl:if test="@value=$value">
                     <xsl:attribute name="checked"/>
                   </xsl:if>
@@ -1785,12 +1811,13 @@
       <td colspan="2" class="complex">
         <fieldset>
           <legend id="stip.{$helpLink}|{$id}">
-            <span>
+            
+            <span class="toggle">
               <xsl:if test="/root/gui/config/metadata-view-toggleTab">
-                <div class="toggle button tgDown" onclick="toggleFieldset(this, Ext.getDom('toggled{$id}'));"
-                  >&#160;</div>
+                <xsl:attribute name="onclick">toggleFieldset(Ext.getDom('toggled-bt-<xsl:value-of select="$id"/>'), Ext.getDom('toggled<xsl:value-of select="$id"/>'));</xsl:attribute>
+                <div class="button tgDown" id="toggled-bt-{$id}">&#160;</div>
               </xsl:if>
-
+              
               <xsl:choose>
                 <xsl:when test="$title!=''">
                   <xsl:value-of select="$title"/>
@@ -1801,21 +1828,21 @@
                   </xsl:call-template>
                 </xsl:otherwise>
               </xsl:choose>
-
-              <xsl:if test="$edit and not($isXLinked)">
-                <xsl:call-template name="getButtons">
-                  <xsl:with-param name="addLink" select="$addLink"/>
-                  <xsl:with-param name="addXMLFragment" select="$addXMLFragment"/>
-                  <xsl:with-param name="addXmlFragmentSubTemplate"
-                    select="$addXmlFragmentSubTemplate"/>
-                  <xsl:with-param name="removeLink" select="$removeLink"/>
-                  <xsl:with-param name="upLink" select="$upLink"/>
-                  <xsl:with-param name="downLink" select="$downLink"/>
-                  <xsl:with-param name="validationLink" select="$validationLink"/>
-                  <xsl:with-param name="id" select="$id"/>
-                </xsl:call-template>
-              </xsl:if>
+              
             </span>
+            <xsl:if test="$edit and not($isXLinked)">
+              <xsl:call-template name="getButtons">
+                <xsl:with-param name="addLink" select="$addLink"/>
+                <xsl:with-param name="addXMLFragment" select="$addXMLFragment"/>
+                <xsl:with-param name="addXmlFragmentSubTemplate"
+                  select="$addXmlFragmentSubTemplate"/>
+                <xsl:with-param name="removeLink" select="$removeLink"/>
+                <xsl:with-param name="upLink" select="$upLink"/>
+                <xsl:with-param name="downLink" select="$downLink"/>
+                <xsl:with-param name="validationLink" select="$validationLink"/>
+                <xsl:with-param name="id" select="$id"/>
+              </xsl:call-template>
+            </xsl:if>
           </legend>
           <!-- Check if divs could be used instead ? -->
           <table class="gn" id="toggled{$id}">
@@ -1929,22 +1956,27 @@
           <items>
             <xsl:for-each select="geonet:element/geonet:text">
               <xsl:variable name="choiceValue" select="string(@value)"/>
-              <xsl:variable name="label"
+              <xsl:variable name="schemaLabel"
                 select="/root/gui/schemas/*[name(.)=$schema]/codelists/codelist[@name = $name]/entry[code = $choiceValue]/label"/>
-
+              
+              <xsl:variable name="label">
+                <xsl:choose>
+                  <xsl:when test="normalize-space($schemaLabel) = '' and starts-with($schema, 'iso19139.')">
+                    <!-- Check iso19139 label -->
+                    <xsl:value-of
+                      select="/root/gui/schemas/*[name(.)='iso19139']/codelists/codelist[@name = $name]/entry[code = $choiceValue]/label"/>
+                  </xsl:when>
+                  <xsl:when test="$schemaLabel"><xsl:value-of select="$schemaLabel"/></xsl:when>
+                  <xsl:otherwise><xsl:value-of select="$choiceValue"/></xsl:otherwise>
+                </xsl:choose>
+              </xsl:variable>
+              
               <item>
                 <value>
                   <xsl:value-of select="@value"/>
                 </value>
                 <label>
-                  <xsl:choose>
-                    <xsl:when test="$label">
-                      <xsl:value-of select="$label"/>
-                    </xsl:when>
-                    <xsl:otherwise>
-                      <xsl:value-of select="$choiceValue"/>
-                    </xsl:otherwise>
-                  </xsl:choose>
+                  <xsl:value-of select="$label"/>
                 </label>
               </item>
             </xsl:for-each>
@@ -2211,7 +2243,7 @@
 
               <!-- codelist in edit mode -->
               <xsl:variable name="label"
-                select="/root/gui/schemas/*[name(.)=$schema]/codelists/codelist[@name = $parent]/entry[code=$choiceValue]/label"/>
+                select="/root/gui/schemas/*[name(.)=$schema]/codelists/codelist[@name = $name]/entry[code=$choiceValue]/label"/>
               <xsl:choose>
                 <xsl:when test="$label">
                   <xsl:value-of select="$label"/>
@@ -2242,7 +2274,7 @@
       <xsl:otherwise>
         <!-- codelist in view mode -->
         <xsl:variable name="label"
-          select="/root/gui/schemas/*[name(.)=$schema]//codelists/codelist[@name = $parent]/entry[code = $value]/label"/>
+          select="/root/gui/schemas/*[name(.)=$schema]//codelists/codelist[@name = $name]/entry[code = $value]/label"/>
         <xsl:choose>
           <xsl:when test="$label">
             <xsl:value-of select="$label"/>

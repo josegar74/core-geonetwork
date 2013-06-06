@@ -53,7 +53,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -238,7 +237,7 @@ public class SearchController {
 		if (schema.equals("fgdc-std") || schema.equals("dublin-core"))
 		    if(outSchema != OutputSchema.OGC_CORE)
 		    	return null;
-        //
+        
 		// apply stylesheet according to setName and schema
         //
         // OGC 07-045 :
@@ -288,7 +287,7 @@ public class SearchController {
         if (outputSchema == OutputSchema.OGC_CORE) {
             prefix = "ogc";
         }
-        else if (outputSchema == OutputSchema.ISO_PROFILE) {
+        else if (outputSchema == OutputSchema.ISO_PROFILE || outputSchema == OutputSchema.OWN) {
             prefix = "iso";
         }
         else {
@@ -474,21 +473,22 @@ public class SearchController {
                                 xpath = "/" + typeName + "//" + elementName ;
                         }
                     }
+                    @SuppressWarnings("unchecked")
                     List<Element> elementsMatching = (List<Element>)Xml.selectDocumentNodes(result, xpath, namespaces);
+                    
                     if(strategy.equals("context")) {
-                        if(Log.isDebugEnabled(Geonet.CSW_SEARCH))
+                        if(Log.isDebugEnabled(Geonet.CSW_SEARCH)) {
                             Log.debug(Geonet.CSW_SEARCH, "strategy is context, constructing context to root");
+                        }
+                        
                         List<Element> elementsInContextMatching = new ArrayList<Element>();
-                        for(Iterator<Element> i = elementsMatching.iterator(); i.hasNext();) {
-                            Element match = i.next();
+                        for (Element match : elementsInContextMatching) {
                             Element parent = match.getParentElement();
                             while(parent != null) {
-                                if(parent != null) {
-                                    parent.removeContent();
-                                    parent.addContent((Element)match.clone());
-                                    match = (Element)parent.clone();
-                                    parent = parent.getParentElement();
-                                }
+                                parent.removeContent();
+                                parent.addContent((Element)match.clone());
+                                match = (Element)parent.clone();
+                                parent = parent.getParentElement();
                             }
                             elementsInContextMatching.add(match);
                         }

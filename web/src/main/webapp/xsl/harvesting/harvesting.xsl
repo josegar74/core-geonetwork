@@ -8,6 +8,7 @@
 	<xsl:include href="buttons.xsl"/>
 	<xsl:include href="geonet/geonetwork.xsl"/>
 	<xsl:include href="geonet20/geonetwork.xsl"/>
+	<xsl:include href="geoPREST/geoPREST.xsl"/>
 	<xsl:include href="webdav/webdav.xsl"/>
 	<xsl:include href="csw/csw.xsl"/>
 	<xsl:include href="ogcwxs/ogcwxs.xsl"/>
@@ -21,14 +22,25 @@
 
 	<!-- ============================================================================================= -->
 
+
+	<xsl:variable name="widgetPath">../../apps</xsl:variable>
+			
+			
 	<xsl:template mode="script" match="/">
+        
         <link rel="stylesheet" type="text/css" href="../../scripts/ext/resources/css/ext-all.css"/>
+        
         <script type="text/javascript" src="{/root/gui/url}/scripts/ext/adapter/ext/ext-base.js"/>
         <script type="text/javascript" src="{/root/gui/url}/scripts/ext/ext-all.js"></script>
 		<script type="text/javascript" src="{/root/gui/url}/scripts/core/kernel/kernel.js"/>
 		<script type="text/javascript" src="{/root/gui/url}/scripts/editor/metadata-editor.js"/>
 		<script type="text/javascript" src="{/root/gui/url}/scripts/core/gui/gui.js"/>
+		<script type="text/javascript" src="{/root/gui/url}/scripts/sarissa.js"/>
 		<script type="text/javascript" src="{/root/gui/url}/scripts/harvesting/harvesting.js"/>
+
+		<script type="text/javascript" src="{/root/gui/url}/scripts/openlayers/OpenLayers.js"/>
+		<script type="text/javascript" src="{/root/gui/url}/scripts/openlayers/lib/OpenLayers/Format/CSWGetRecords/v2_0_2.js"/>
+		
 	</xsl:template>
 
 	<!-- ============================================================================================= -->
@@ -102,6 +114,7 @@
 		<xsl:call-template name="editPanel-WD"/>
 		<xsl:call-template name="editPanel-GN20"/>
 		<xsl:call-template name="editPanel-CSW"/>
+		<xsl:call-template name="editPanel-geoPREST"/>
 		<xsl:call-template name="editPanel-OGCWXS"/>
 		<xsl:call-template name="editPanel-thredds"/>
 		<xsl:call-template name="editPanel-wfsfeatures"/>

@@ -295,11 +295,13 @@ GeoNetwork.MetadataResultsView = Ext.extend(Ext.DataView, {
     },
     actionMenuInit: function(idx, node){
         this.acMenu = Ext.get(Ext.DomQuery.selectNode('span.md-action-menu', node));
-        this.acMenu.on('click', function(){
-            this.createMenu(idx, this);
-            this.contextMenu.showAt([this.acMenu.getX(), this.acMenu.getY() + this.acMenu.getHeight()]);
-        }, this);
-        this.acMenu.show();
+        if(this.acMenu) {
+            this.acMenu.on('click', function(){
+                this.createMenu(idx, this);
+                this.contextMenu.showAt([this.acMenu.getX(), this.acMenu.getY() + this.acMenu.getHeight()]);
+            }, this);
+            this.acMenu.show();
+        }
     },
     
     addCustomAction: function() {
@@ -580,7 +582,11 @@ GeoNetwork.MetadataResultsView = Ext.extend(Ext.DataView, {
                                 }
                                 linkButton = [];
                                 currentType = record.get('type');
-                                label = OpenLayers.i18n('linklabel-' + currentType);
+                                var labelKey = 'linklabel-' + currentType;
+                                label = OpenLayers.i18n(labelKey);
+                                if (label === labelKey) { // Default label if not found in translation
+                                    label = OpenLayers.i18n('linklabel-');
+                                }
                                 if (currentType === 'application/x-compressed') {
                                     hasDownloadAction = true;
                                 }
@@ -600,6 +606,15 @@ GeoNetwork.MetadataResultsView = Ext.extend(Ext.DataView, {
                                         }
                                     });
                                 }
+                            } else if (currentType === 'application/vnd.ogc.wmc') {
+                                linkButton.push({
+                                    text: record.get('title') || record.get('name'),
+                                    handler: function (b, e) {
+                                        // FIXME : ref to app
+                                        app.switchMode('1', true);
+                                        app.getIMap().addWMC(record.get('href'));
+                                    }
+                                });
                             } else {
                                 // If link is uploaded to GeoNetwork the resources.get service is used
                                 // Check if allowDownload 
@@ -622,7 +637,7 @@ GeoNetwork.MetadataResultsView = Ext.extend(Ext.DataView, {
                         
                     });
                     // Add the latest button
-                    if (linkButton !== null) {
+                    if (linkButton !== null && linkButton.length !== 0) {
                         view.addLinkMenu(linkButton, label, currentType, el);
                     }
                     

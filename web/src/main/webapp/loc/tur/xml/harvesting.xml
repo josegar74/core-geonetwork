@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strings>
-	<select>Seçiniz</select>
+    <selectownergroup>Harvester grubuna ait</selectownergroup>
+    <select>Seçiniz</select>
 	<name>İsim</name>
 	<directoryname>Dizin</directoryname>
 	<type>Tip</type>
@@ -20,6 +21,11 @@
 	<info type="geonetwork20">
 		<short>GeoNetwork 2.0</short>
 		<long>GeoNetwork v2.0 uzak nokta</long>
+	</info>
+	
+	<info type="geoPREST">
+		<short>GeoPortal REST</short>
+		<long>GeoPortal 9.3.x via REST interface</long>
 	</info>
 	
 	<info type="webdav">
@@ -70,6 +76,8 @@
     <!-- Editing form - - - - - - - - - - - - - - - - - - - - - - -->
 	
 	<site>Site</site>
+
+	<baseUrl>Base URL of GeoPortal service</baseUrl>
 
 	<wxstype>OGC Web Servisi Tipi</wxstype>
 	<wxstypes>
