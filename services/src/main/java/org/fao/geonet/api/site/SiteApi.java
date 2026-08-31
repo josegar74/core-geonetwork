@@ -92,7 +92,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.imageio.ImageIO;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -470,8 +469,7 @@ public class SiteApi implements ApplicationEventPublisherAware {
         @Parameter(description = "Map of settings to be saved",
             required = true, hidden = true)
         @RequestParam Map<String, String> allRequestParams,
-        HttpServletRequest request,
-        HttpServletResponse response
+        HttpServletRequest request
     ) throws Exception {
         //If sent as JSON then the allRequestParams will be empty, and we need to manually load it from the request body
         if (MediaType.APPLICATION_JSON_VALUE.equals(request.getContentType()) && allRequestParams.isEmpty()) {
@@ -494,15 +492,10 @@ public class SiteApi implements ApplicationEventPublisherAware {
 
         // Settings under system/server, system/intranet and system/proxy (Setting#isRestrictedAccess())
         // may only be changed by a Superadministrator - a plain Administrator can still view them,
-        // but any attempt to actually change one here is silently skipped rather than failing the
-        // whole request, so the rest of a legitimate submission still succeeds.
-        List<String> skippedSettings = settingManager.setValues(allRequestParams, requestingProfile);
-        if (!skippedSettings.isEmpty()) {
-            Log.warning(Geonet.SETTINGS, "Settings save request from profile '" + requestingProfile
-                + "' attempted to change restricted-access setting(s) " + skippedSettings
-                + " - only a Superadministrator may change these, so they were left unchanged.");
-            response.setHeader("X-Skipped-Settings", String.join(",", skippedSettings));
-        }
+        // but an attempt to actually change one here rejects the whole request with a 403 and
+        // saves nothing at all, including any other, otherwise-unrestricted keys submitted
+        // alongside it (see SettingManager#setValues(Map, Profile)).
+        settingManager.setValues(allRequestParams, requestingProfile);
 
         String newSiteName = settingManager.getSiteName();
         // Update site source name/translations if the site name is updated

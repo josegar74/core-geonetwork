@@ -256,19 +256,19 @@ public class SiteApiTest extends AbstractServiceIntegrationTest {
     // --- Superadministrator-only settings (system/server, system/intranet, system/proxy) ---
 
     @Test
-    public void updateRestrictedSettingAsAdministratorIsSkipped() throws Exception {
+    public void updateRestrictedSettingAsAdministratorFailsAndSavesNothing() throws Exception {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
         this.mockHttpSession = loginAsAdmin();
 
-        // A plain Administrator may not change a restricted setting (system/server/host), but the
-        // rest of the same submission (a normal, unrestricted setting) must still be applied.
+        // A plain Administrator may not change a restricted setting (system/server/host). The
+        // whole request must be rejected with 403, and NOTHING in the same request may be saved -
+        // including the otherwise-unrestricted setting submitted alongside it.
         this.mockMvc.perform(post("/srv/api/site/settings")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED_VALUE)
                 .param("system/server/host", "restricted-by-admin.example.org")
                 .param("system/site/name", "AdminChangedThis")
                 .session(this.mockHttpSession))
-            .andExpect(status().is(204))
-            .andExpect(header().string("X-Skipped-Settings", is("system/server/host")));
+            .andExpect(status().is(403));
 
         this.mockMvc.perform(get("/srv/api/site/settings")
                 .session(this.mockHttpSession)
@@ -276,7 +276,7 @@ public class SiteApiTest extends AbstractServiceIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(content().contentType(API_JSON_EXPECTED_ENCODING))
             .andExpect(jsonPath("$['system/server/host']", is("localhost")))
-            .andExpect(jsonPath("$['system/site/name']", is("AdminChangedThis")));
+            .andExpect(jsonPath("$['system/site/name']", is("My GeoNetwork catalogue")));
     }
 
     @Test
@@ -290,8 +290,7 @@ public class SiteApiTest extends AbstractServiceIntegrationTest {
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED_VALUE)
                 .param("system/server/host", newHost)
                 .session(this.mockHttpSession))
-            .andExpect(status().is(204))
-            .andExpect(header().doesNotExist("X-Skipped-Settings"));
+            .andExpect(status().is(204));
 
         this.mockMvc.perform(get("/srv/api/site/settings")
                 .session(this.mockHttpSession)
@@ -302,20 +301,19 @@ public class SiteApiTest extends AbstractServiceIntegrationTest {
     }
 
     @Test
-    public void resubmitRestrictedSettingWithSameValueAsAdministratorIsNotSkipped() throws Exception {
+    public void resubmitRestrictedSettingWithSameValueAsAdministratorSucceeds() throws Exception {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
         this.mockHttpSession = loginAsAdmin();
 
         // Re-posting the whole settings form (as the UI does) resubmits every field, including
         // restricted ones that were only rendered disabled/unchanged. That must not be treated as
-        // an attempted change and must not appear in the skipped-keys list.
+        // an attempted change, so the request succeeds and the rest of the submission is applied.
         this.mockMvc.perform(post("/srv/api/site/settings")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED_VALUE)
                 .param("system/server/host", "localhost")
                 .param("system/site/name", "StillEditableByAdmin")
                 .session(this.mockHttpSession))
-            .andExpect(status().is(204))
-            .andExpect(header().doesNotExist("X-Skipped-Settings"));
+            .andExpect(status().is(204));
 
         this.mockMvc.perform(get("/srv/api/site/settings")
                 .session(this.mockHttpSession)

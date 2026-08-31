@@ -28,6 +28,7 @@ import jeeves.server.sources.http.ServletPathFinder;
 import org.apache.commons.lang.StringUtils;
 import org.fao.geonet.ApplicationContextHolder;
 import org.fao.geonet.NodeInfo;
+import org.fao.geonet.api.exception.NotAllowedException;
 import org.fao.geonet.constants.Geonet;
 import org.fao.geonet.domain.HarvesterSetting;
 import org.fao.geonet.domain.Profile;
@@ -413,47 +414,59 @@ public class SettingManager {
      * {@code system/intranet} and {@code system/proxy} settings) may only be changed by a
      * {@link Profile#Superadministrator}.
      * <p/>
-     * A restricted setting submitted by a caller who is not a Superadministrator is skipped
-     * (left unchanged) rather than aborting the whole request, but only when the submitted value
-     * actually differs from the value currently stored - an unchanged resubmission of a
-     * restricted setting (e.g. because the whole settings form was posted) is not treated as an
-     * attempt to change it. Every other key in the same request, restricted or not, is still
-     * applied normally.
+     * If the caller is not a Superadministrator and the request attempts to change the value of
+     * any restricted-access setting (i.e. the submitted value actually differs from the value
+     * currently stored - an unchanged resubmission of a restricted setting, e.g. because the
+     * whole settings form was posted, is not treated as an attempt to change it), the whole
+     * request is rejected with a {@link NotAllowedException} and <strong>nothing in the request is
+     * saved</strong>, including otherwise-unrestricted keys submitted alongside it. All keys are
+     * validated up front, before any setting is written, precisely so a rejected request cannot
+     * have partial effects.
      *
      * @param values             The settings to update
      * @param requestingProfile  The profile of the user making the request, or {@code null} if
      *                           unknown. {@code null} is treated the same as a non-Superadministrator
      *                           profile (i.e. restricted settings are protected by default).
-     * @return the keys that were skipped because they are restricted-access and the requesting
-     *         profile is not a Superadministrator (empty if none were skipped)
+     * @throws NotAllowedException if the caller is not a Superadministrator and the request
+     *                              attempts to change one or more restricted-access settings
      */
-    public final List<String> setValues(final Map<String, String> values, final Profile requestingProfile) {
+    public final void setValues(final Map<String, String> values, final Profile requestingProfile) {
         boolean isSuperadministrator = requestingProfile != null && requestingProfile.isAtLeast(Profile.Superadministrator);
-        List<String> skippedKeys = new ArrayList<>();
+
+        if (!isSuperadministrator) {
+            List<String> restrictedKeys = new ArrayList<>();
+            for (Map.Entry<String, String> entry : values.entrySet()) {
+                String key = entry.getKey();
+                String value = entry.getValue();
+                if (StringUtils.isEmpty(key)) {
+                    continue;
+                }
+
+                Optional<Setting> settingOpt = repo.findById(key);
+                if (settingOpt.isPresent() && settingOpt.get().isRestrictedAccess()
+                    && !java.util.Objects.equals(settingOpt.get().getValue(), value)) {
+                    restrictedKeys.add(key);
+                }
+            }
+
+            if (!restrictedKeys.isEmpty()) {
+                if (Log.isDebugEnabled(Geonet.SETTINGS)) {
+                    Log.debug(Geonet.SETTINGS, "Rejecting settings save request: requesting profile "
+                        + requestingProfile + " is not Superadministrator and attempted to change "
+                        + "restricted-access setting(s) " + restrictedKeys);
+                }
+                throw new NotAllowedException("Only a Superadministrator may change the following "
+                    + "restricted setting(s): " + restrictedKeys + ". No settings were changed.");
+            }
+        }
 
         for (Map.Entry<String, String> entry : values.entrySet()) {
             String key = entry.getKey();
             String value = entry.getValue();
-            if (StringUtils.isEmpty(key)) {
-                continue;
+            if (StringUtils.isNotEmpty(key)) {
+                setValue(key, value);
             }
-
-            if (!isSuperadministrator) {
-                Optional<Setting> settingOpt = repo.findById(key);
-                if (settingOpt.isPresent() && settingOpt.get().isRestrictedAccess()
-                    && !java.util.Objects.equals(settingOpt.get().getValue(), value)) {
-                    if (Log.isDebugEnabled(Geonet.SETTINGS)) {
-                        Log.debug(Geonet.SETTINGS, "Skipping restricted-access setting '" + key
-                            + "': requesting profile " + requestingProfile + " is not Superadministrator");
-                    }
-                    skippedKeys.add(key);
-                    continue;
-                }
-            }
-
-            setValue(key, value);
         }
-        return skippedKeys;
     }
 
     /**
