@@ -180,7 +180,7 @@ public class UsersApi {
         UserSession session = ApiUtils.getUserSession(httpSession);
         Profile profile = session.getProfile();
 
-        if (Profile.Administrator.equals(profile)) {
+        if (profile.isAtLeast(Profile.Administrator)) {
             // Get all users
             return userRepository.findAll(SortUtils.createSort(User_.name));
         } else if (!Profile.UserAdmin.equals(profile)) {
@@ -196,7 +196,7 @@ public class UsersApi {
             // Filter users that are not in current userAdmin groups or are administrators
             allUsers.removeIf(u ->
                     userGroupIds.stream().noneMatch(getGroupIds(u.getId())::contains) ||
-                    u.getProfile().equals(Profile.Administrator));
+                    u.getProfile().isAtLeast(Profile.Administrator));
 
             // TODO-API: Check why there was this check on profiles ?
             //  if (!profileSet.contains(profile))
@@ -232,7 +232,7 @@ public class UsersApi {
         Profile myProfile = session.getProfile();
         String myUserId = session.getUserId();
 
-        if (myProfile.equals(Profile.Administrator) || myProfile.equals(Profile.UserAdmin) ||
+        if (myProfile.isAtLeast(Profile.UserAdmin) ||
             myUserId.equals(Integer.toString(userIdentifier))) {
             Optional<User> user = userRepository.findById(userIdentifier);
 
@@ -479,13 +479,13 @@ public class UsersApi {
         // Allow administrator to modify the user profile as they may need to manually pre-create users via api in certain cases (i.e. migration)
         if (securityProviderConfiguration != null &&
             !securityProviderConfiguration.isUserProfileUpdateEnabled() &&
-            !Profile.Administrator.equals(myProfile)) {
+            !myProfile.isAtLeast(Profile.Administrator)) {
             return new ResponseEntity<>(messages.getString("security_provider_unsupported_functionality"), HttpStatus.PRECONDITION_FAILED);
         }
 
         Profile profile = Profile.findProfileIgnoreCase(userDto.getProfile());
 
-        if (Profile.Administrator.equals(profile)) {
+        if (profile != null && profile.isAtLeast(Profile.Administrator)) {
             checkIfAtLeastOneAdminIsEnabled(userDto, userRepository);
         }
 
@@ -586,11 +586,11 @@ public class UsersApi {
         Profile myProfile = session.getProfile();
         String myUserId = session.getUserId();
 
-        if (!Profile.Administrator.equals(myProfile) && !Profile.UserAdmin.equals(myProfile) && !myUserId.equals(Integer.toString(userIdentifier))) {
+        if (!myProfile.isAtLeast(Profile.UserAdmin) && !myUserId.equals(Integer.toString(userIdentifier))) {
             throw new IllegalArgumentException("You don't have rights to do this");
         }
 
-        if (Profile.Administrator.equals(profile)) {
+        if (profile != null && profile.isAtLeast(Profile.Administrator)) {
             checkIfAtLeastOneAdminIsEnabled(userDto, userRepository);
         }
 
@@ -639,7 +639,7 @@ public class UsersApi {
 
         //If it is an useradmin updating,
         //maybe we don't know all the groups the user is part of
-        if (!Profile.Administrator.equals(myProfile)) {
+        if (!myProfile.isAtLeast(Profile.Administrator)) {
             List<Integer> myUserAdminGroups = userGroupRepository.findGroupIds(Specification.where(
                 hasProfile(myProfile)).and(hasUserId(Integer.parseInt(myUserId))));
 
@@ -673,7 +673,7 @@ public class UsersApi {
         // Allow administrator to modify the user profile as they may need to manually modify users via api in certain cases (i.e. migration)
         if (securityProviderConfiguration != null &&
             !securityProviderConfiguration.isUserProfileUpdateEnabled() &&
-            !Profile.Administrator.equals(myProfile)) {
+            !myProfile.isAtLeast(Profile.Administrator)) {
             // If profile update is not enabled then the only thing that can be changed it enabling/disabling the user.
             user.setEnabled(userDto.isEnabled());
         } else {
@@ -697,7 +697,7 @@ public class UsersApi {
 
     private boolean isUserAllowedToResetWithoutOldPassword(Profile myProfile) {
         boolean isAdminAllowed = settingManager.getValueAsBool(SYSTEM_SECURITY_PASSWORD_ALLOWADMINRESET, false);
-        return isAdminAllowed && Profile.Administrator.equals(myProfile);
+        return isAdminAllowed && myProfile.isAtLeast(Profile.Administrator);
     }
 
     @io.swagger.v3.oas.annotations.Operation(
@@ -744,8 +744,7 @@ public class UsersApi {
         Profile myProfile = session.getProfile();
         String myUserId = session.getUserId();
 
-        if (!Profile.Administrator.equals(myProfile)
-            && !Profile.UserAdmin.equals(myProfile)
+        if (!myProfile.isAtLeast(Profile.UserAdmin)
             && !myUserId.equals(Integer.toString(userIdentifier))) {
             throw new IllegalArgumentException("You don't have rights to do this");
         }
@@ -799,7 +798,7 @@ public class UsersApi {
         Profile myProfile = session.getProfile();
         String myUserId = session.getUserId();
 
-        if (Profile.Administrator.equals(myProfile) || Profile.UserAdmin.equals(myProfile) || myUserId.equals(Integer.toString(userIdentifier))) {
+        if (myProfile.isAtLeast(Profile.UserAdmin) || myUserId.equals(Integer.toString(userIdentifier))) {
             // -- get the profile of the user id supplied
             Optional<User> userOptional = userRepository.findById(userIdentifier);
 
@@ -808,11 +807,9 @@ public class UsersApi {
             }
             User user = userOptional.get();
 
-            String userProfile = user.getProfile().name();
-
             List<UserGroup> userGroups;
 
-            if (Profile.Administrator.equals(myProfile) && userProfile.equals(Profile.Administrator.name())) {
+            if (myProfile.isAtLeast(Profile.Administrator) && user.getProfile().isAtLeast(Profile.Administrator)) {
                 // Return all groups for administrator.
                 // TODO: Check if a better option returning instead of UserGroup a customised GroupDTO
                 // containing all group properties and user profile
@@ -823,13 +820,13 @@ public class UsersApi {
                 for (Group g : groups) {
                     UserGroup ug = new UserGroup();
                     UserGroupId ugId = new UserGroupId();
-                    ugId.setProfile(Profile.Administrator);
+                    ugId.setProfile(user.getProfile());
                     ugId.setGroupId(g.getId());
                     ugId.setUserId(userIdentifier);
 
                     ug.setGroup(g);
                     ug.setUser(user);
-                    ug.setProfile(Profile.Administrator);
+                    ug.setProfile(user.getProfile());
                     ug.setId(ugId);
 
                     userGroups.add(ug);
@@ -1017,10 +1014,11 @@ public class UsersApi {
      * @throws IllegalArgumentException thrown if userDto is the last administrator user in the system.
      */
     private void checkIfAtLeastOneAdminIsEnabled(UserDto userDto, UserRepository userRepository) {
-        // Check at least 1 administrator is enabled
+        // Check at least 1 administrator (or superadministrator) is enabled
         if (StringUtils.isNotEmpty(userDto.getId()) && (!userDto.isEnabled())) {
             List<User> adminEnabledList = userRepository.findAll(
-                Specification.where(UserSpecs.hasProfile(Profile.Administrator)).and(UserSpecs.hasEnabled(true)));
+                Specification.where(UserSpecs.hasProfileIn(Profile.Administrator.getProfileAndAllParents()))
+                    .and(UserSpecs.hasEnabled(true)));
             if (adminEnabledList.size() == 1) {
                 User adminUser = adminEnabledList.get(0);
                 if (adminUser.getId() == Integer.parseInt(userDto.getId())) {

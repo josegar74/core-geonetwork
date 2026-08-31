@@ -64,6 +64,21 @@ public final class UserSpecs {
         };
     }
 
+    /**
+     * Matches users whose profile is any of the given profiles. Useful to match a whole
+     * hierarchy level (eg. {@code Profile.Administrator.getProfileAndAllParents()} to find
+     * every user who is at least an Administrator, including eg. Superadministrator).
+     */
+    public static Specification<User> hasProfileIn(final Collection<Profile> profiles) {
+        return new Specification<User>() {
+            @Override
+            public Predicate toPredicate(Root<User> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+                Path<Profile> profilePath = root.get(User_.profile);
+                return profilePath.in(profiles);
+            }
+        };
+    }
+
     public static Specification<User> hasUserName(final String userName) {
         return new Specification<User>() {
             @Override

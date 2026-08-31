@@ -305,8 +305,8 @@ public class HarvestManagerImpl implements HarvestInfoProvider, HarvestManager {
 
         Profile profile = context.getUserSession().getProfile();
         if (id != null && !id.equals("-1")) {
-            // you're an Administrator
-            if (profile == Profile.Administrator) {
+            // you're an Administrator (or Superadministrator)
+            if (profile.isAtLeast(Profile.Administrator)) {
                 result = transform(result);
                 addInfo(result);
             } else {
@@ -328,8 +328,8 @@ public class HarvestManagerImpl implements HarvestInfoProvider, HarvestManager {
             Element nodes = (Element) result.getChild("children");
             result = new Element("nodes");
             if (nodes != null) {
-                // you're Administrator: all nodes are visible
-                if (profile == Profile.Administrator) {
+                // you're Administrator (or Superadministrator): all nodes are visible
+                if (profile.isAtLeast(Profile.Administrator)) {
                     for (Object o : nodes.getChildren()) {
                         Element node = transform((Element) o);
                         addInfo(node);

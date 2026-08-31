@@ -70,7 +70,7 @@ public class OwnershipUtils {
 
         int id = us.getUserIdAsInt();
 
-        if (us.getProfile() == Profile.Administrator) {
+        if (us.getProfile().isAtLeast(Profile.Administrator)) {
             final List<Element> userXml = Lists.transform(users, new Function<User, Element>() {
                 @Override
                 @Nonnull

@@ -1862,7 +1862,8 @@
         "Editor",
         "Reviewer",
         "UserAdmin",
-        "Administrator"
+        "Administrator",
+        "Superadministrator"
       ];
       $scope.info = {};
       $scope.user = {};

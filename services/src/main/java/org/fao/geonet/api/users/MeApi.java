@@ -84,7 +84,7 @@ public class MeApi {
             MeResponse myInfos = new MeResponse().setId(userSession.getUserId()).setProfile(userSession.getProfile().name())
                 .setUsername(userSession.getUsername()).setName(userSession.getName()).setSurname(userSession.getSurname())
                 .setEmail(userSession.getEmailAddr()).setOrganisation(userSession.getOrganisation())
-                .setAdmin(userSession.getProfile().equals(Profile.Administrator))
+                .setAdmin(userSession.getProfile().getProfileAndAllChildren().contains(Profile.Administrator))
                 .setGroupsWithRegisteredUser(accessManager.getGroups(userSession, Profile.RegisteredUser))
                 .setGroupsWithEditor(accessManager.getGroups(userSession, Profile.Editor))
                 .setGroupsWithReviewer(accessManager.getGroups(userSession, Profile.Reviewer))

@@ -42,6 +42,7 @@ import org.fao.geonet.repository.UserGroupRepository;
 import org.fao.geonet.repository.UserRepository;
 import org.fao.geonet.repository.specification.MetadataSpecs;
 import org.fao.geonet.repository.specification.UserGroupSpecs;
+import org.fao.geonet.repository.specification.UserSpecs;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
@@ -151,21 +152,22 @@ public class TransferApi {
         Profile myProfile = session.getProfile();
 
         List<UserGroupsResponse> list = new ArrayList<>();
-        if (myProfile == Profile.Administrator || myProfile == Profile.UserAdmin) {
-            // add all admins first
-            List<User> allAdmin = userRepository.findAllByProfile(Profile.Administrator);
+        if (myProfile.isAtLeast(Profile.UserAdmin)) {
+            // add all admins first (Administrator and Superadministrator)
+            List<User> allAdmin = userRepository.findAll(
+                UserSpecs.hasProfileIn(Profile.Administrator.getProfileAndAllParents()));
             Group adminGroup = new Group();
             adminGroup.setName("allAdmins");
             for (User u : allAdmin) {
                 list.add(
-                    new UserGroupsResponse(u, adminGroup, Profile.Administrator.name())
+                    new UserGroupsResponse(u, adminGroup, u.getProfile().name())
                 );
             }
 
             // add all users
             List<UserGroup> userGroups;
 
-            if (myProfile == Profile.Administrator) {
+            if (myProfile.isAtLeast(Profile.Administrator)) {
                 userGroups = userGroupRepository.findAll();
             } else {
                 List<Integer> myGroups = userGroupRepository.findAll(UserGroupSpecs.hasUserId(session.getUserIdAsInt()))

@@ -171,7 +171,7 @@ public class AccessManager {
             // add (-1) GUEST group
             hs.add(ReservedGroup.guest.getId());
 
-            if (Profile.Administrator == usrSess.getProfile()) {
+            if (usrSess.getProfile().isAtLeast(Profile.Administrator)) {
                 List<Integer> allGroupIds = groupRepository.findIds();
 
                 hs.addAll(allGroupIds);
@@ -237,7 +237,7 @@ public class AccessManager {
         Profile profile = user.get().getProfile();
 
         List<Integer> groupIds;
-        if (profile == Profile.Administrator) {
+        if (profile.isAtLeast(Profile.Administrator)) {
             groupIds = groupRepository.findIds();
         } else {
             groupIds = userGroupRepository.findGroupIds(UserGroupSpecs.hasUserId(user.get().getId()));
@@ -309,7 +309,7 @@ public class AccessManager {
 
         //--- check if the user is an administrator
         final Profile profile = us.getProfile();
-        if (profile == Profile.Administrator) {
+        if (profile.isAtLeast(Profile.Administrator)) {
             return true;
         }
 
@@ -467,7 +467,7 @@ public class AccessManager {
         if (!isUserAuthenticated(us)) {
             return false;
         }
-        if (Profile.Administrator == us.getProfile()) {
+        if (us.getProfile().isAtLeast(Profile.Administrator)) {
             return true;
         }
 
@@ -535,7 +535,7 @@ public class AccessManager {
         }
 
         // Grant access if the user is a global administrator
-        if (Profile.Administrator == userSession.getProfile()) {
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
             return true;
         }
 
@@ -565,7 +565,7 @@ public class AccessManager {
         }
 
         // Global administrators remain allowed regardless of group assignments.
-        if (Profile.Administrator == userSession.getProfile()) {
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
             return true;
         }
 

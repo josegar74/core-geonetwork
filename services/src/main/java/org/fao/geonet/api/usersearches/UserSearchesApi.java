@@ -110,7 +110,7 @@ public class UserSearchesApi {
         List<UserSearch> userSearchesList;
 
         // Get user groups
-        if (myProfile.equals(Profile.Administrator)) {
+        if (myProfile.isAtLeast(Profile.Administrator)) {
             userSearchesList = userSearchRepository.findAll();
         } else {
             List<UserGroup> userGroups = userGroupRepository.findAll(UserGroupSpecs.hasUserId(session.getPrincipal().getId()));
@@ -273,7 +273,7 @@ public class UserSearchesApi {
 
         UserSearch userSearch = retrieveUserSearch(userSearchRepository, searchIdentifier);
 
-        if (myProfile.equals(Profile.Administrator)) {
+        if (myProfile.isAtLeast(Profile.Administrator)) {
             return UserSearchDto.from(userSearch);
         } else {
             if (userSearch.getCreator().getId() == session.getUserIdAsInt()) {
@@ -314,7 +314,7 @@ public class UserSearchesApi {
         userSearch.setCreator(session.getPrincipal());
 
         // Validate groups associated with the user search
-        if (!myProfile.equals(Profile.Administrator)) {
+        if (!myProfile.isAtLeast(Profile.Administrator)) {
             List<UserGroup> userGroups =
                 userGroupRepository.findAll(UserGroupSpecs.hasUserId(session.getPrincipal().getId()));
 
@@ -327,7 +327,7 @@ public class UserSearchesApi {
         }
 
         // Featured user searches can be created only by Administrator
-        if (!myProfile.equals(Profile.Administrator)) {
+        if (!myProfile.isAtLeast(Profile.Administrator)) {
             userSearch.setFeaturedType(null);
         }
 
@@ -381,7 +381,7 @@ public class UserSearchesApi {
         } else {
             UserSearch userSearch = userSearchDto.asUserSearch();
 
-            if (myProfile.equals(Profile.Administrator)) {
+            if (myProfile.isAtLeast(Profile.Administrator)) {
                 userSearchRepository.save(userSearch);
             } else {
                 if (userSearch.getCreator().getId() == session.getUserIdAsInt()) {
@@ -421,7 +421,7 @@ public class UserSearchesApi {
 
         UserSearch userSearch = retrieveUserSearch(userSearchRepository, searchIdentifier);
 
-        if (myProfile.equals(Profile.Administrator)) {
+        if (myProfile.isAtLeast(Profile.Administrator)) {
             userSearchRepository.deleteById(searchIdentifier);
         } else {
             if (userSearch.getCreator().getId() == session.getUserIdAsInt()) {

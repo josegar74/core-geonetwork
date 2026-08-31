@@ -281,7 +281,7 @@ public class MetadataEditingApi {
         // "no").equals("yes");
         boolean isEditor = session.getProfile().equals(Profile.Editor);
         boolean isReviewer = session.getProfile().equals(Profile.Reviewer);
-        boolean isAdmin = session.getProfile().equals(Profile.Administrator);
+        boolean isAdmin = session.getProfile().isAtLeast(Profile.Administrator);
 
         // Checks when workflow enabled if the user is allowed
         boolean isEnabledWorkflow = sm.getValueAsBool(Settings.METADATA_WORKFLOW_ENABLE);

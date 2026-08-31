@@ -366,8 +366,8 @@ public class Info implements Service {
         }
 
         Element result;
-        // you're Administrator
-        if (Profile.Administrator == session.getProfile()) {
+        // you're Administrator (or Superadministrator)
+        if (session.getProfile().isAtLeast(Profile.Administrator)) {
             // return all groups
             if (includingSystemGroups) {
                 result = groupRepository.findAllAsXml(null, sort);
@@ -481,7 +481,7 @@ public class Info implements Service {
         int userId = Integer.parseInt(us.getUserId());
 
         final UserRepository userRepository = context.getBean(UserRepository.class);
-        if (us.getProfile() == Profile.Administrator) {
+        if (us.getProfile().isAtLeast(Profile.Administrator)) {
             @SuppressWarnings("unchecked")
             List<Element> allUsers = userRepository.findAllAsXml().getChildren();
             return allUsers;

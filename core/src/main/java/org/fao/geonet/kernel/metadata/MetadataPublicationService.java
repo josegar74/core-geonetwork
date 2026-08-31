@@ -645,8 +645,8 @@ public class MetadataPublicationService {
                                                                    SharingResponse originalPrivileges,
                                                                    List<GroupOperations> newPrivileges,
                                                                    boolean merge) {
-        if (userSession.getProfile() == Profile.Administrator) {
-            return; // Administrators are always allowed to change reserved groups privileges
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
+            return; // Administrators (and Superadministrators) are always allowed to change reserved groups privileges
         }
 
         // Check if there are any changes to reserved groups privileges
@@ -715,8 +715,8 @@ public class MetadataPublicationService {
      * @param userSession the user session for authorization checks
      */
     public void checkUserProfileToPublishMetadata(Integer groupId, UserSession userSession) {
-        if (userSession.getProfile() == Profile.Administrator) {
-            return; // Administrators are always allowed to publish metadata
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
+            return; // Administrators (and Superadministrators) are always allowed to publish metadata
         }
         if (groupId == null) {
             throw new NotAllowedException("Publication of metadata is not allowed. Metadata without group owner cannot be published.");
@@ -749,8 +749,8 @@ public class MetadataPublicationService {
      *
      */
     public void checkUserProfileToUnpublishMetadata(Integer groupId, UserSession userSession) {
-        if (userSession.getProfile() == Profile.Administrator) {
-            return; // Administrators are always allowed to unpublish metadata
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
+            return; // Administrators (and Superadministrators) are always allowed to unpublish metadata
         }
         if (groupId == null) {
             throw new NotAllowedException("Unpublication of metadata is not allowed. Metadata without group owner cannot be unpublished.");

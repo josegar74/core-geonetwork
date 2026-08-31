@@ -148,7 +148,7 @@
       function loadGroups() {
         if ($scope.user.profile == null) return;
 
-        if ($scope.user.profile === "Administrator") {
+        if ($scope.user.isAdministratorOrMore()) {
           $http.get("../api/groups").then(
             function (response) {
               $scope.groups = gnUtilityService.sortByTranslation(

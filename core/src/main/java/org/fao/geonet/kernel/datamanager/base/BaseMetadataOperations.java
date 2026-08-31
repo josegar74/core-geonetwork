@@ -245,7 +245,7 @@ public class BaseMetadataOperations implements IMetadataOperations, ApplicationE
         // Session may not be defined when a harvester is running
         if (context.getUserSession() != null) {
             Profile userProfile = context.getUserSession().getProfile();
-            if (!(userProfile == Profile.Administrator || userProfile == Profile.UserAdmin)) {
+            if (!userProfile.isAtLeast(Profile.UserAdmin)) {
                 int userId = context.getUserSession().getUserIdAsInt();
                 // Reserved groups
                 if (ReservedGroup.isReserved(grpId)) {

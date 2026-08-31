@@ -39,7 +39,7 @@ public class EsFilterBuilder {
         final UserSession userSession = context.getUserSession();
 
         // If admin you can see all
-        if (Profile.Administrator.equals(userSession.getProfile())) {
+        if (userSession.getProfile().isAtLeast(Profile.Administrator)) {
             return "*:*";
         } else {
             List<String> filters = new ArrayList<>();

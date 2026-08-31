@@ -35,7 +35,7 @@ import java.util.Set;
  * @author Jesse
  */
 public enum Profile {
-    Administrator, UserAdmin(Administrator), Reviewer(UserAdmin), Editor(Reviewer), RegisteredUser(Editor), Guest(RegisteredUser),
+    Superadministrator, Administrator(Superadministrator), UserAdmin(Administrator), Reviewer(UserAdmin), Editor(Reviewer), RegisteredUser(Editor), Guest(RegisteredUser),
     Monitor(Administrator);
 
     public static final String PROFILES_ELEM_NAME = "profiles";
@@ -131,6 +131,22 @@ public enum Profile {
             profiles.addAll(parent.getProfileAndAllParents());
         }
         return profiles;
+    }
+
+    /**
+     * Checks if this profile has at least the permissions of the given profile, ie. this profile
+     * is the given profile or one of its ancestors (a profile with more permissions).
+     * <p/>
+     * This is the hierarchy-aware replacement for a direct equality check against a single
+     * profile (eg. {@code profile == Profile.Administrator}), which does not account for a
+     * profile that was introduced later in the hierarchy with even more permissions
+     * (eg. {@code Profile.Superadministrator}).
+     *
+     * @param other the profile to compare the minimum required permission level to.
+     * @return true if this profile is {@code other} or has more permissions than {@code other}.
+     */
+    public boolean isAtLeast(Profile other) {
+        return getProfileAndAllChildren().contains(other);
     }
 
     public Element asElement() {

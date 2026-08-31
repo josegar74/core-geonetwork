@@ -430,6 +430,7 @@
     "invalid": "Invalid",
     "io": "Import/Export",
     "isAdministrator": "Is an administrator?",
+    "isSuperadministrator": "Is a superadministrator?",
     "java.version": "JVM version",
     "java.vm.name": "JVM name",
     "java.vm.vendor": "JVM vendor",

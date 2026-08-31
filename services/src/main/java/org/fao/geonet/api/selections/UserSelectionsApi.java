@@ -518,7 +518,7 @@ public class UserSelectionsApi {
         Profile myProfile = session.getProfile();
         String myUserId = session.getUserId();
 
-        if (myProfile.equals(Profile.Administrator) || myProfile.equals(Profile.UserAdmin) ||
+        if (myProfile.isAtLeast(Profile.UserAdmin) ||
             myUserId.equals(Integer.toString(userIdentifier))) {
 
             Optional<User> user = userRepository.findById(userIdentifier);

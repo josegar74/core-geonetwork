@@ -349,7 +349,7 @@ public class DoiServersApi {
     private boolean isMetadataOwnerOrReviewer(ServiceContext serviceContext, Integer metadataId,
                                               Integer groupOwner, Profile userProfile) throws Exception {
 
-        return (userProfile == Profile.Administrator) || accessManager.isOwner(serviceContext, String.valueOf(metadataId))
+        return userProfile.isAtLeast(Profile.Administrator) || accessManager.isOwner(serviceContext, String.valueOf(metadataId))
             || accessManager.isProfileOrMoreOnGroup(serviceContext.getUserSession(), Profile.Reviewer, groupOwner);
     }
 }

@@ -204,7 +204,8 @@ public class OidcUser2GeonetworkUser {
                 usergroup.setUser(user);
 
                 Profile profile = p;
-                if (profile.equals(Profile.Administrator)) {
+                if (profile.isAtLeast(Profile.Administrator)) {
+                    // Administrator and Superadministrator are global profiles, not group-scoped ones.
                     // As we are assigning to a group, it is UserAdmin instead
                     profile = Profile.UserAdmin;
                 }

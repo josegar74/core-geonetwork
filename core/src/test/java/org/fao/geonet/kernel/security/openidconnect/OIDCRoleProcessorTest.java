@@ -422,7 +422,8 @@ public class OIDCRoleProcessorTest {
     // from standard GN configuration
     private RoleHierarchyImpl getRoleHierarchy() {
         RoleHierarchyImpl roleHierarchy = new RoleHierarchyImpl();
-        roleHierarchy.setHierarchy("  Administrator > UserAdmin\n" +
+        roleHierarchy.setHierarchy("  Superadministrator > Administrator\n" +
+            "        Administrator > UserAdmin\n" +
             "        UserAdmin > Reviewer\n" +
             "        Reviewer > Editor\n" +
             "        Editor > RegisteredUser\n" +

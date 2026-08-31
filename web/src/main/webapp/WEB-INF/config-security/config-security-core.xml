@@ -306,6 +306,7 @@
         class="org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl">
     <property name="hierarchy">
       <value>
+        Superadministrator > Administrator
         Administrator > UserAdmin
         UserAdmin > Reviewer
         Reviewer > Editor

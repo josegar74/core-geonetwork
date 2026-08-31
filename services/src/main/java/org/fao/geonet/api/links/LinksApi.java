@@ -360,7 +360,7 @@ public class LinksApi {
         ServiceContext serviceContext = ApiUtils.createServiceContext(request);
         UserSession session = ApiUtils.getUserSession(httpSession);
 
-        boolean isAdministrator = session.getProfile() == Profile.Administrator;
+        boolean isAdministrator = session.getProfile().isAtLeast(Profile.Administrator);
         if (isAdministrator && removeFirst) {
             registredMAnalyseProcess.deleteAll();
         }

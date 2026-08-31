@@ -83,7 +83,7 @@ public final class ReportUtils {
         Profile userProfile = context.getUserSession().getProfile();
 
         if (userProfile != null
-            && userProfile.equals(Profile.Administrator)) {
+            && userProfile.isAtLeast(Profile.Administrator)) {
             return requestedGroups;
         } else {
             GeonetContext gc = (GeonetContext) context

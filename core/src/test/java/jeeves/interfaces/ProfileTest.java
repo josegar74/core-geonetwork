@@ -30,12 +30,14 @@ import java.util.Set;
 
 import static org.fao.geonet.domain.Profile.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class ProfileTest {
 
     @Test
     public void testGetChildren() {
+        assertContainsOnly(Administrator, Superadministrator.getChildren());
         assertContainsAllExactly(Administrator.getChildren(), UserAdmin, Monitor);
         assertContainsOnly(Reviewer, UserAdmin.getChildren());
         assertContainsOnly(Editor, Reviewer.getChildren());
@@ -47,7 +49,8 @@ public class ProfileTest {
 
     @Test
     public void testGetParents() {
-        assertEquals(0, Administrator.getParents().size());
+        assertEquals(0, Superadministrator.getParents().size());
+        assertContainsOnly(Superadministrator, Administrator.getParents());
         assertContainsOnly(Administrator, UserAdmin.getParents());
         assertContainsOnly(UserAdmin, Reviewer.getParents());
         assertContainsOnly(Reviewer, Editor.getParents());
@@ -64,6 +67,7 @@ public class ProfileTest {
 
     @Test
     public void testGetProfileAndAllChildren() {
+        assertContainsAllExactly(Superadministrator.getProfileAndAllChildren(), Superadministrator, Administrator, UserAdmin, Reviewer, Editor, RegisteredUser, Guest, Monitor);
         assertContainsAllExactly(Administrator.getProfileAndAllChildren(), Administrator, UserAdmin, Reviewer, Editor, RegisteredUser, Guest, Monitor);
         assertContainsAllExactly(UserAdmin.getProfileAndAllChildren(), UserAdmin, Reviewer, Editor, RegisteredUser, Guest);
         assertContainsAllExactly(Reviewer.getProfileAndAllChildren(), Reviewer, Editor, RegisteredUser, Guest);
@@ -75,13 +79,28 @@ public class ProfileTest {
 
     @Test
     public void testGetProfileAndAllParents() {
-        assertContainsAllExactly(Administrator.getProfileAndAllParents(), Administrator);
-        assertContainsAllExactly(UserAdmin.getProfileAndAllParents(), UserAdmin, Administrator);
-        assertContainsAllExactly(Reviewer.getProfileAndAllParents(), Reviewer, UserAdmin, Administrator);
-        assertContainsAllExactly(Editor.getProfileAndAllParents(), Editor, Reviewer, UserAdmin, Administrator);
-        assertContainsAllExactly(RegisteredUser.getProfileAndAllParents(), RegisteredUser, Editor, Reviewer, UserAdmin, Administrator);
-        assertContainsAllExactly(Guest.getProfileAndAllParents(), Guest, RegisteredUser, Editor, Reviewer, UserAdmin, Administrator);
-        assertContainsAllExactly(Monitor.getProfileAndAllParents(), Monitor, Administrator);
+        assertContainsAllExactly(Superadministrator.getProfileAndAllParents(), Superadministrator);
+        assertContainsAllExactly(Administrator.getProfileAndAllParents(), Administrator, Superadministrator);
+        assertContainsAllExactly(UserAdmin.getProfileAndAllParents(), UserAdmin, Administrator, Superadministrator);
+        assertContainsAllExactly(Reviewer.getProfileAndAllParents(), Reviewer, UserAdmin, Administrator, Superadministrator);
+        assertContainsAllExactly(Editor.getProfileAndAllParents(), Editor, Reviewer, UserAdmin, Administrator, Superadministrator);
+        assertContainsAllExactly(RegisteredUser.getProfileAndAllParents(), RegisteredUser, Editor, Reviewer, UserAdmin, Administrator, Superadministrator);
+        assertContainsAllExactly(Guest.getProfileAndAllParents(), Guest, RegisteredUser, Editor, Reviewer, UserAdmin, Administrator, Superadministrator);
+        assertContainsAllExactly(Monitor.getProfileAndAllParents(), Monitor, Administrator, Superadministrator);
+    }
+
+    @Test
+    public void testIsAtLeast() {
+        assertTrue(Superadministrator.isAtLeast(Superadministrator));
+        assertTrue(Superadministrator.isAtLeast(Administrator));
+        assertTrue(Superadministrator.isAtLeast(Guest));
+        assertTrue(Administrator.isAtLeast(Administrator));
+        assertTrue(Administrator.isAtLeast(Guest));
+        assertFalse(Administrator.isAtLeast(Superadministrator));
+        assertFalse(UserAdmin.isAtLeast(Administrator));
+        assertTrue(UserAdmin.isAtLeast(UserAdmin));
+        assertTrue(Guest.isAtLeast(Guest));
+        assertFalse(Guest.isAtLeast(RegisteredUser));
     }
 
     private void assertContainsAllExactly(Set<Profile> all, Profile... profiles) {

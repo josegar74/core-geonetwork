@@ -604,7 +604,7 @@ public class PagesAPI {
     private boolean canAccessPage(UserSession us, Page page) {
         Profile profile = us.getProfile();
 
-        boolean isAdmin = profile == Profile.Administrator;
+        boolean isAdmin = profile != null && profile.isAtLeast(Profile.Administrator);
         boolean isLoggedIn = profile != null && profile != Profile.Guest;
         boolean hasGroupAccess = isLoggedIn && checkGroupPermission(us, page);
 

@@ -243,7 +243,8 @@ public class ShibbolethUserUtils extends BaseUserUtils {
             usergroup.setUser(user);
             if (tmp.length > 1) {
                 Profile profile = Profile.findProfileIgnoreCase(tmp[1]);
-                if (profile.equals(Profile.Administrator)) {
+                if (profile.isAtLeast(Profile.Administrator)) {
+                    // Administrator and Superadministrator are global profiles, not group-scoped ones.
                     // As we are assigning to a group, it is UserAdmin instead
                     profile = Profile.UserAdmin;
                 }

@@ -660,7 +660,7 @@ public class GroupsApi {
         throws SQLException {
         final Sort sort = SortUtils.createSort(Group_.id);
 
-        if (all || !session.isAuthenticated() || Profile.Administrator == session.getProfile()) {
+        if (all || !session.isAuthenticated() || session.getProfile().isAtLeast(Profile.Administrator)) {
             if (includingSystemGroups) {
                 return groupRepository.findAll(sort);
             } else {
