@@ -47,6 +47,7 @@ public class SettingToObjectSerializer extends JsonSerializer<Setting> {
         jsonGenerator.writeNumberField("position", s.getPosition());
         jsonGenerator.writeBooleanField("internal", s.isInternal());
         jsonGenerator.writeBooleanField("editable", s.isEditable());
+        jsonGenerator.writeBooleanField("restrictedAccess", s.isRestrictedAccess());
         jsonGenerator.writeFieldName("value");
         writeSettingValue(s, jsonGenerator);
         jsonGenerator.writeEndObject();

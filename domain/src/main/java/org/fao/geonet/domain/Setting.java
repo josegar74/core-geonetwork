@@ -70,6 +70,7 @@ public class Setting extends GeonetEntity {
     private char internal = Constants.YN_TRUE;
     private char encrypted  = Constants.YN_FALSE;
     private char editable = Constants.YN_TRUE;
+    private char restrictedAccess = Constants.YN_FALSE;
 
     @Id
     @Column(name = "name", nullable = false, length = 255/* mysql cannot accept it any bigger if it is to be the id */)
@@ -245,6 +246,48 @@ public class Setting extends GeonetEntity {
      */
     public Setting setEditable(boolean editable) {
         setEditable_JpaWorkaround(Constants.toYN_EnabledChar(editable));
+        return this;
+    }
+
+    /**
+     * For backwards compatibility we need the activated column to be either 'n' or 'y'. This is a
+     * workaround to allow this until future versions of JPA that allow different ways of
+     * controlling how types are mapped to the database.
+     */
+    @Column(name = "restrictedaccess", nullable = false, length = 1, columnDefinition = "char default 'n'")
+    protected char getRestrictedAccess_JpaWorkaround() {
+        return restrictedAccess;
+    }
+
+    /**
+     * Set the column value. Constants.YN_ENABLED for true Constants.YN_DISABLED for false.
+     *
+     * @param restrictedAccessValue the column value. Constants.YN_ENABLED for true
+     *                              Constants.YN_DISABLED for false.
+     */
+    protected void setRestrictedAccess_JpaWorkaround(char restrictedAccessValue) {
+        restrictedAccess = restrictedAccessValue;
+    }
+
+    /**
+     * Return true if only a Superadministrator is allowed to edit this setting (Administrator
+     * and below may still view it). Settings under system/server, system/intranet and
+     * system/proxy are restricted this way - see Profile#Superadministrator.
+     *
+     * @return true if only a Superadministrator may edit this setting.
+     */
+    @Transient
+    public boolean isRestrictedAccess() {
+        return Constants.toBoolean_fromYNChar(getRestrictedAccess_JpaWorkaround());
+    }
+
+    /**
+     * Set whether only a Superadministrator is allowed to edit this setting.
+     *
+     * @param restrictedAccess true if only a Superadministrator may edit this setting.
+     */
+    public Setting setRestrictedAccess(boolean restrictedAccess) {
+        setRestrictedAccess_JpaWorkaround(Constants.toYN_EnabledChar(restrictedAccess));
         return this;
     }
 

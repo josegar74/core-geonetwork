@@ -35,5 +35,9 @@ INSERT INTO StatusValuesDes  (iddes, langid, label) VALUES (101,'ukr','Scheduled
 INSERT INTO StatusValuesDes  (iddes, langid, label) VALUES (101,'vie','Scheduled publication');
 INSERT INTO StatusValuesDes  (iddes, langid, label) VALUES (101,'wel','Scheduled publication');
 
+-- Superadministrator role: settings restricted to Superadministrator-only editing
+ALTER TABLE Settings ADD COLUMN IF NOT EXISTS restrictedaccess varchar(1) DEFAULT 'n' NOT NULL;
+UPDATE Settings SET restrictedaccess='y' WHERE name LIKE 'system/server/%' OR name LIKE 'system/intranet/%' OR name LIKE 'system/proxy/%';
+
 UPDATE Settings SET value='4.4.13' WHERE name='system/platform/version';
 UPDATE Settings SET value='SNAPSHOT' WHERE name='system/platform/subVersion';

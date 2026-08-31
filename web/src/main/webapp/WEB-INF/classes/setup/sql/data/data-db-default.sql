@@ -579,20 +579,20 @@ INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system
 INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/platform/subVersion', 'SNAPSHOT', 0, 160, 'n');
 INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/site/svnUuid', '', 0, 170, 'y');
 
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/server/host', 'localhost', 0, 210, 'n');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/server/protocol', 'http', 0, 220, 'n');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/server/port', '8080', 1, 230, 'n');
-INSERT INTO settings (name, value, datatype, position, internal) VALUES ('system/server/log','log4j2.xml', 0, 250, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/server/timeZone', '', 0, 260, 'n');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/server/host', 'localhost', 0, 210, 'n', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/server/protocol', 'http', 0, 220, 'n', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/server/port', '8080', 1, 230, 'n', 'y');
+INSERT INTO settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/server/log','log4j2.xml', 0, 250, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/server/timeZone', '', 0, 260, 'n', 'y');
 
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/intranet/network', '127.0.0.1', 0, 310, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/intranet/netmask', '255.0.0.0', 0, 320, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/proxy/use', 'false', 2, 510, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/proxy/host', NULL, 0, 520, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/proxy/port', NULL, 1, 530, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/proxy/username', NULL, 0, 540, 'y');
-INSERT INTO Settings (name, value, datatype, position, internal, encrypted) VALUES ('system/proxy/password', NULL, 0, 550, 'y', 'y');
-INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/proxy/ignorehostlist', NULL, 0, 560, 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/intranet/network', '127.0.0.1', 0, 310, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/intranet/netmask', '255.0.0.0', 0, 320, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/proxy/use', 'false', 2, 510, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/proxy/host', NULL, 0, 520, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/proxy/port', NULL, 1, 530, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/proxy/username', NULL, 0, 540, 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, encrypted, restrictedaccess) VALUES ('system/proxy/password', NULL, 0, 550, 'y', 'y', 'y');
+INSERT INTO Settings (name, value, datatype, position, internal, restrictedaccess) VALUES ('system/proxy/ignorehostlist', NULL, 0, 560, 'y', 'y');
 INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/cors/allowedHosts', '*', 0, 561, 'y');
 INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/documentation/url', 'https://docs.geonetwork-opensource.org/{{version}}/{{lang}}', 0, 570, 'n');
 INSERT INTO Settings (name, value, datatype, position, internal) VALUES ('system/feedback/email', 'root@localhost', 0, 610, 'y');

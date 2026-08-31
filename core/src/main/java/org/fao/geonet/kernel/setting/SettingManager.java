@@ -30,6 +30,7 @@ import org.fao.geonet.ApplicationContextHolder;
 import org.fao.geonet.NodeInfo;
 import org.fao.geonet.constants.Geonet;
 import org.fao.geonet.domain.HarvesterSetting;
+import org.fao.geonet.domain.Profile;
 import org.fao.geonet.domain.Setting;
 import org.fao.geonet.domain.SettingDataType;
 import org.fao.geonet.domain.Setting_;
@@ -404,6 +405,55 @@ public class SettingManager {
             }
         }
         return success;
+    }
+
+    /**
+     * Set a list of settings, enforcing that settings marked as restricted-access
+     * ({@link Setting#isRestrictedAccess()} - currently the {@code system/server},
+     * {@code system/intranet} and {@code system/proxy} settings) may only be changed by a
+     * {@link Profile#Superadministrator}.
+     * <p/>
+     * A restricted setting submitted by a caller who is not a Superadministrator is skipped
+     * (left unchanged) rather than aborting the whole request, but only when the submitted value
+     * actually differs from the value currently stored - an unchanged resubmission of a
+     * restricted setting (e.g. because the whole settings form was posted) is not treated as an
+     * attempt to change it. Every other key in the same request, restricted or not, is still
+     * applied normally.
+     *
+     * @param values             The settings to update
+     * @param requestingProfile  The profile of the user making the request, or {@code null} if
+     *                           unknown. {@code null} is treated the same as a non-Superadministrator
+     *                           profile (i.e. restricted settings are protected by default).
+     * @return the keys that were skipped because they are restricted-access and the requesting
+     *         profile is not a Superadministrator (empty if none were skipped)
+     */
+    public final List<String> setValues(final Map<String, String> values, final Profile requestingProfile) {
+        boolean isSuperadministrator = requestingProfile != null && requestingProfile.isAtLeast(Profile.Superadministrator);
+        List<String> skippedKeys = new ArrayList<>();
+
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            if (StringUtils.isEmpty(key)) {
+                continue;
+            }
+
+            if (!isSuperadministrator) {
+                Optional<Setting> settingOpt = repo.findById(key);
+                if (settingOpt.isPresent() && settingOpt.get().isRestrictedAccess()
+                    && !java.util.Objects.equals(settingOpt.get().getValue(), value)) {
+                    if (Log.isDebugEnabled(Geonet.SETTINGS)) {
+                        Log.debug(Geonet.SETTINGS, "Skipping restricted-access setting '" + key
+                            + "': requesting profile " + requestingProfile + " is not Superadministrator");
+                    }
+                    skippedKeys.add(key);
+                    continue;
+                }
+            }
+
+            setValue(key, value);
+        }
+        return skippedKeys;
     }
 
     /**

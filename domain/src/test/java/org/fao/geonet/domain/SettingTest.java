@@ -117,6 +117,21 @@ public class SettingTest {
     }
 
     @Test
+    public void testGetSetRestrictedAccess() {
+        Setting setting = new Setting();
+        assertFalse(setting.isRestrictedAccess());
+        assertEquals(Constants.YN_FALSE, setting.getRestrictedAccess_JpaWorkaround());
+
+        setting.setRestrictedAccess(true);
+        assertTrue(setting.isRestrictedAccess());
+        assertEquals(Constants.YN_TRUE, setting.getRestrictedAccess_JpaWorkaround());
+
+        setting.setRestrictedAccess(false);
+        assertFalse(setting.isRestrictedAccess());
+        assertEquals(Constants.YN_FALSE, setting.getRestrictedAccess_JpaWorkaround());
+    }
+
+    @Test
     public void testToString() {
         Setting setting = new Setting();
         setting.setName("name").setValue("value");
@@ -132,7 +147,8 @@ public class SettingTest {
                 .setPosition(5)
                 .setInternal(false)
                 .setEncrypted(true)
-                .setEditable(false);
+                .setEditable(false)
+                .setRestrictedAccess(true);
 
         Setting copy = Setting.createDeepCopy(setting);
 
@@ -144,6 +160,7 @@ public class SettingTest {
         assertEquals(setting.isInternal(), copy.isInternal());
         // assertEquals(setting.isEncrypted(), copy.isEncrypted()); // isEncrypted is not serialized
         assertEquals(setting.isEditable(), copy.isEditable());
+        assertEquals(setting.isRestrictedAccess(), copy.isRestrictedAccess());
 
         assertFalse(setting == copy);
     }

@@ -92,6 +92,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.imageio.ImageIO;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -469,7 +470,8 @@ public class SiteApi implements ApplicationEventPublisherAware {
         @Parameter(description = "Map of settings to be saved",
             required = true, hidden = true)
         @RequestParam Map<String, String> allRequestParams,
-        HttpServletRequest request
+        HttpServletRequest request,
+        HttpServletResponse response
     ) throws Exception {
         //If sent as JSON then the allRequestParams will be empty, and we need to manually load it from the request body
         if (MediaType.APPLICATION_JSON_VALUE.equals(request.getContentType()) && allRequestParams.isEmpty()) {
@@ -487,8 +489,19 @@ public class SiteApi implements ApplicationEventPublisherAware {
         List<Setting> oldSettings = settingManager.getAll();
         List<Setting> oldSettingsClone = oldSettings.stream().map(Setting::createDeepCopy).collect(Collectors.toList());
 
-        if (!settingManager.setValues(allRequestParams)) {
-            throw new OperationAbortedEx("Cannot set all values");
+        UserSession userSession = ApiUtils.getUserSession(request.getSession());
+        Profile requestingProfile = userSession == null ? null : userSession.getProfile();
+
+        // Settings under system/server, system/intranet and system/proxy (Setting#isRestrictedAccess())
+        // may only be changed by a Superadministrator - a plain Administrator can still view them,
+        // but any attempt to actually change one here is silently skipped rather than failing the
+        // whole request, so the rest of a legitimate submission still succeeds.
+        List<String> skippedSettings = settingManager.setValues(allRequestParams, requestingProfile);
+        if (!skippedSettings.isEmpty()) {
+            Log.warning(Geonet.SETTINGS, "Settings save request from profile '" + requestingProfile
+                + "' attempted to change restricted-access setting(s) " + skippedSettings
+                + " - only a Superadministrator may change these, so they were left unchanged.");
+            response.setHeader("X-Skipped-Settings", String.join(",", skippedSettings));
         }
 
         String newSiteName = settingManager.getSiteName();
