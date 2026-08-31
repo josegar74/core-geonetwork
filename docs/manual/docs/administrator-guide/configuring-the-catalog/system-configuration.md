@@ -6,6 +6,10 @@ Most of the system configuration parameters can be changed by administrator user
 
     Configuration of these parameters is critically important for the catalog in an operational context. Misunderstanding some settings may result in a system that does not function as expected. For example, downloads may fail to be correctly processed, or metadata harvesting from other servers may not work.
 
+!!! note "Superadministrator-only settings"
+
+    The **Catalog Server**, **Intranet parameters** and **Proxy server** settings below (host/port/protocol/log level, the intranet network/netmask, and the outbound proxy configuration) can only be *edited* by a user with the [Superadministrator profile](../managing-users-and-groups/index.md#user_profiles). A regular `Administrator` can still view these settings — they are shown, not hidden — but the form fields are disabled, with a lock icon and tooltip explaining why. Attempting to change one of these settings directly through the API without the Superadministrator profile is rejected outright (`403 Forbidden`), and no part of that request is saved, including any other, unrelated settings submitted in the same request.
+
 
 ![](img/settings.png)
 
@@ -25,6 +29,9 @@ Since the settings form is a long form, the `save` button is repeated between th
 
 ## Catalog Server {#system-config-server}
 
+!!! note
+    These settings can only be edited by a Superadministrator. See [Superadministrator-only settings](#system-configuration) above.
+
 -   **Host** The node's name or IP number (without `http://`). For example, they are used during metadata editing to create resource links and when returning the server's capabilities during a CSW request.
     -   If your node is publicly accessible from the Internet, you have to use the domain name.
     -   If your node is hidden inside your private network and you have a firewall or web server that redirects incoming requests to the node, you have to enter the public address of the firewall or web server. A typical configuration is to have an Apache web server on address A that is publicly accessible and redirects the requests to a Tomcat server on a private address B. In this case you have to enter A in the host parameter.
@@ -36,6 +43,9 @@ Since the settings form is a long form, the `save` button is repeated between th
 
 ## Intranet parameters
 
+!!! note
+    These settings can only be edited by a Superadministrator. See [Superadministrator-only settings](#system-configuration) above.
+
 A common need for an organisation is to automatically discriminate between anonymous internal users that access the node from within an organisation (Intranet) and anonymous external users from the Internet. The catalog defines anonymous users from inside the organisation as belonging to the group *Intranet*, while anonymous users from outside the organisation are defined by the group *All*. To automatically distinguish users that belong to the Intranet group you need to tell the catalog the intranet IP address and netmask.
 
 -   **Network** The intranet address in IP form (eg. 147.109.100.0). It can be a comma separated list of IP addresses.
@@ -44,6 +54,9 @@ A common need for an organisation is to automatically discriminate between anony
 If intranet parameters are empty, the group *Intranet* will not be displayed in the sharing panel.
 
 ## Proxy server
+
+!!! note
+    These settings can only be edited by a Superadministrator. See [Superadministrator-only settings](#system-configuration) above.
 
 The settings page offers to set the configuration of a proxy server. This configuration is used by the application to access the internet to get online resources, for example as part of a harvest process.
 

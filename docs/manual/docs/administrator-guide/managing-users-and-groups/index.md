@@ -32,7 +32,7 @@ The catalog uses the concept of Users, Groups and User Profiles.
 
 -   A User can be part of one or more Groups.
 -   A User has a Role in a Group.
--   The Administrator Role is not related to a Group.
+-   The Administrator and Superadministrator Roles are not related to a Group.
 
 The combination of Role and Group defines what tasks the User can perform on the system or on specific metadata records.
 
@@ -42,7 +42,14 @@ Roles are hierarchical and based on inheritance. This means that a user with an 
 
 Rights associated with the roles are illustrated in detail in the list below:
 
-1.  **Administrator Profile**
+1.  **Superadministrator Profile**
+
+    The Superadministrator has every privilege of the Administrator Profile described below, plus exclusive rights over a small set of server-level settings:
+
+    -   Everything the Administrator Profile can do (see below) - all Administrator privileges are inherited.
+    -   Exclusive right to *edit* the **Catalog Server**, **Intranet parameters** and **Proxy server** settings (see [System configuration](../configuring-the-catalog/system-configuration.md)). An Administrator can still view these settings but cannot change them.
+
+2.  **Administrator Profile**
 
     The Administrator has special privileges that give access to all available functions.
 
@@ -53,26 +60,26 @@ Rights associated with the roles are illustrated in detail in the list below:
     -   Full rights for creating/editing/deleting new/old metadata.
     -   Perform system administration and configuration tasks.
 
-2.  **User Administrator Profile**
+3.  **User Administrator Profile**
 
     The user administrator is the administrator of their own group(s) with the following privileges:
 
     -   Full rights on creating new users within their own groups.
     -   Rights to change users profiles within their own groups.
 
-3.  **Content Reviewer Profile**
+4.  **Content Reviewer Profile**
 
     The content reviewer is the only person allowed to give final clearance on the metadata publication on the intranet and/or on the internet:
 
     -   Rights on reviewing metadata content within their own groups and authorising its approval and publication.
 
-4.  **Editor Profile**
+5.  **Editor Profile**
 
     The editor works on metadata with the following privileges:
 
     -   Full rights on creating/editing/deleting new/old data within their own groups.
 
-5.  **Registered User Profile**
+6.  **Registered User Profile**
 
     The Registered User has more access privileges than non-authenticated Guest users:
 
@@ -81,6 +88,9 @@ Rights associated with the roles are illustrated in detail in the list below:
 ## Role and Feature Matrix
 
 The tables below show a comprehensive overview of Roles and Features. It explains in detail what each role can do in GeoNetwork.
+
+!!! note
+    The tables below do not include a separate Superadministrator column. Superadministrator is a strict superset of the Administrator profile for every feature shown here: anywhere a table shows :material-check-circle: (or any other mark) for Administrator, a Superadministrator has the same access. The only difference between the two profiles is the exclusive right to edit the settings described under [Superadministrator Profile](#user_profiles) above, which are not part of these feature tables.
 
 | Code | Description                                                   |
 |------|---------------------------------------------------------------|
