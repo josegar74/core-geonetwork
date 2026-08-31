@@ -95,7 +95,7 @@
                 name="group"
                 id="selectGroup"
                 data-ng-model="userInfo.group"
-                data-ng-disabled="userInfo.profile == 'Administrator'"
+                data-ng-disabled="userInfo.profile == 'Administrator' || userInfo.profile == 'Superadministrator'"
                 aria-label="{{'requestedGroup' | translate}}"
                 class="form-control"
               >

@@ -78,6 +78,7 @@
           return false;
         } else if (
           userProfile === "Administrator" ||
+          userProfile === "Superadministrator" ||
           (userProfile === "Reviewer" && batchMode)
         ) {
           return true;

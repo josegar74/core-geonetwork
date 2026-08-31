@@ -171,7 +171,10 @@
       };
 
       $scope.updateGroupSelection = function () {
-        if ($scope.userInfo.profile === "Administrator") {
+        if (
+          $scope.userInfo.profile === "Administrator" ||
+          $scope.userInfo.profile === "Superadministrator"
+        ) {
           $scope.userInfo.group = "";
         }
       };

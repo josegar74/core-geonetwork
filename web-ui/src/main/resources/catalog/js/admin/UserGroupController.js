@@ -120,6 +120,7 @@
       // Indicate if an update is going on
       $scope.userOperation = "editinfo";
       $scope.userIsAdmin = null;
+      $scope.userIsSuperadmin = null;
       $scope.userIsEnabled = null;
       // On going changes for user ...
       $scope.userUpdated = false;
@@ -300,6 +301,7 @@
 
         $scope.userGroups = null;
         $scope.userIsAdmin = false;
+        $scope.userIsSuperadmin = false;
         $scope.userIsEnabled = true;
 
         updateGroupsByProfile($scope.userGroups);
@@ -332,6 +334,7 @@
       $scope.selectUser = function (u) {
         $scope.userOperation = "editinfo";
         $scope.userIsAdmin = false;
+        $scope.userIsSuperadmin = false;
         $scope.userIsEnabled = true;
         $scope.userSelected = null;
         $scope.userGroups = null;
@@ -342,7 +345,11 @@
 
             $scope.userSelected = data;
             $scope.gnUserEdit.$setPristine();
-            $scope.userIsAdmin = data.profile === "Administrator";
+            // Superadministrator extends Administrator, so it also counts as "is admin"
+            // for the purposes of this checkbox/group-profile UI.
+            $scope.userIsSuperadmin = data.profile === "Superadministrator";
+            $scope.userIsAdmin =
+              data.profile === "Administrator" || $scope.userIsSuperadmin;
 
             $scope.userIsEnabled = data.enabled;
 
@@ -555,13 +562,26 @@
        * When a user is a reviewer of a group, the corresponding
        * group is also selected in the editor profile list.
        */
-      $scope.setUserProfile = function (checked) {
+      $scope.setUserProfile = function (toggleAdmin, toggleSuperadmin) {
         if (!$scope.userSelected) {
           return;
         }
         // Switch the profile (AFA a watch on userIsAdmin does not work).
-        if (checked) {
-          $scope.userIsAdmin = !$scope.userIsAdmin;
+        if (toggleAdmin || toggleSuperadmin) {
+          if (toggleAdmin) {
+            $scope.userIsAdmin = !$scope.userIsAdmin;
+            // Superadministrator requires Administrator - revoking one revokes the other.
+            if (!$scope.userIsAdmin) {
+              $scope.userIsSuperadmin = false;
+            }
+          }
+          if (toggleSuperadmin) {
+            $scope.userIsSuperadmin = !$scope.userIsSuperadmin;
+            // Superadministrator requires Administrator - granting one grants the other.
+            if ($scope.userIsSuperadmin) {
+              $scope.userIsAdmin = true;
+            }
+          }
           angular.forEach(profiles, function (p) {
             $scope.groupsByProfile[p] = [];
           });
@@ -570,16 +590,18 @@
           });
         }
         $scope.userUpdated = true;
-        if ($scope.userIsAdmin) {
+        if ($scope.userIsSuperadmin) {
+          $scope.userSelected.profile = "Superadministrator";
+        } else if ($scope.userIsAdmin) {
           $scope.userSelected.profile = "Administrator";
         } else {
           // Define the highest profile for user
           var newprofile = "RegisteredUser";
           for (var i = 0; i < $scope.profiles.length; i++) {
             var p = $scope.profiles[i];
-            if (p !== "Administrator") {
+            if (p !== "Administrator" && p !== "Superadministrator") {
               // If one of the group is selected, main user profile is updated
-              if ($scope.groupsByProfile[p].length > 0) {
+              if ($scope.groupsByProfile[p] && $scope.groupsByProfile[p].length > 0) {
                 newprofile = $scope.profiles[i];
               }
             }

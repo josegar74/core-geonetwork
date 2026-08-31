@@ -122,6 +122,11 @@
                     <div class="col-sm-5 gn-nopadding-left">
                       <label class="control-label" for="{{s['name']}}">
                         {{s['name'] | translate}}
+                        <i
+                          class="fa fa-lock"
+                          data-ng-if="s.restrictedAccess && !user.isSuperadministratorOrMore()"
+                          title="{{'onlySuperadministratorCanEdit' | translate}}"
+                        ></i>
                       </label>
 
                       <p class="help-block">
@@ -140,6 +145,7 @@
                         id="{{s['name']}}"
                         name="{{s.name}}"
                         data-ng-model="s.value"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       />
                     </div>
                   </div>
@@ -151,8 +157,13 @@
                   >
                     <div class="col-sm-5 gn-nopadding-left">
                       <label class="control-label" for="{{s['name']}}"
-                        >{{s['name'] | translate}}</label
-                      >
+                        >{{s['name'] | translate}}
+                        <i
+                          class="fa fa-lock"
+                          data-ng-if="s.restrictedAccess && !user.isSuperadministratorOrMore()"
+                          title="{{'onlySuperadministratorCanEdit' | translate}}"
+                        ></i
+                      ></label>
 
                       <p class="help-block">
                         <span
@@ -390,6 +401,7 @@
                         data-element-timezone="{{s.value}}"
                         class="form-control"
                         name="{{s.name}}"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       />
 
                       <textarea
@@ -426,6 +438,7 @@
                         data-ng-switch-when="system/server/protocol"
                         class="form-control"
                         name="{{s.name}}"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       >
                         <option value="http" ng-selected="'http' == s.value">http</option>
                         <option value="https" ng-selected="'https' == s.value">
@@ -436,6 +449,7 @@
                         data-ng-switch-when="system/server/log"
                         class="form-control"
                         name="{{s.name}}"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       >
                         <option
                           data-ng-repeat="log in logfiles"
@@ -632,6 +646,7 @@
                         id="{{s['name']}}"
                         name="{{s.name}}"
                         value="{{s.value}}"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       />
                       <input
                         data-ng-switch-when="system/feedback/mailServer/password"
@@ -681,6 +696,7 @@
                             name="{{s.name}}"
                             value="{{s.value}}"
                             data-ng-model="s.value"
+                            data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                           />
                         </div>
                       </div>
@@ -707,6 +723,7 @@
                           value="{{s.value}}"
                           data-ng-model="s.value"
                           data-ng-change="processRecommended('siteIdChange', s['name'])"
+                          data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                         />
                       </div>
 
@@ -808,6 +825,7 @@
                         id="{{s['name']}}"
                         name="{{s.name}}"
                         value="{{s.value}}"
+                        data-ng-disabled="s.restrictedAccess && !user.isSuperadministratorOrMore()"
                       />
                     </div>
                   </div>

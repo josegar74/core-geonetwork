@@ -542,17 +542,27 @@
               <label>
                 <input
                   type="checkbox"
-                  data-ng-checked="userSelected.profile == 'Administrator'"
-                  data-ng-click="setUserProfile(true); gnUserEdit.profile.$setDirty()"
+                  data-ng-checked="userIsAdmin"
+                  data-ng-click="setUserProfile(true, false); gnUserEdit.profile.$setDirty()"
                   data-ng-show="user.isAdministratorOrMore()"
-                  data-ng-disabled="!isUserGroupUpdateEnabled"
+                  data-ng-disabled="!isUserGroupUpdateEnabled || userIsSuperadmin"
                 />
                 <span data-translate="" data-ng-show="user.isAdministratorOrMore()"
                   >isAdministrator</span
                 >
               </label>
 
-              <div data-ng-show="userSelected.profile != 'Administrator'">
+              <label data-ng-show="user.isSuperadministratorOrMore()">
+                <input
+                  type="checkbox"
+                  data-ng-checked="userIsSuperadmin"
+                  data-ng-click="setUserProfile(false, true); gnUserEdit.profile.$setDirty()"
+                  data-ng-disabled="!isUserGroupUpdateEnabled || !userIsAdmin"
+                />
+                <span data-translate="">isSuperadministrator</span>
+              </label>
+
+              <div data-ng-show="!userIsAdmin">
                 <h3 data-translate="">SystemPrivileges</h3>
 
                 <div

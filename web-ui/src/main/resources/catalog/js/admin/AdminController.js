@@ -77,7 +77,8 @@
                     "EDITOR",
                     "REVIEWER",
                     "USERADMIN",
-                    "ADMINISTRATOR"
+                    "ADMINISTRATOR",
+                    "SUPERADMINISTRATOR"
                   ];
 
                   var irol = 0;
